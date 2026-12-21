@@ -91,6 +91,21 @@ details{margin-bottom:12px;border-bottom:1px solid var(--line)}
 .et{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:17px}
 .eb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
 .ec button{justify-self:start;min-height:40px}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.mhead h2{margin:0}
+.ml{border-top:1px solid var(--line)}
+.mr{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;font-weight:600}
+.mr:hover{background:var(--soft)}.mr .nm{flex:1}.mr .sub{font-weight:400;font-size:13px;color:var(--mut)}.mr.off{opacity:.55}
+dialog{border:0;border-radius:14px;padding:18px;width:min(440px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 10px 40px #0006}
+dialog::backdrop{background:#0008}
+#mform{display:grid;gap:12px}#mform h2{margin:0}
+.belts{display:flex;flex-wrap:wrap;gap:6px}
+.belts label{display:flex;align-items:center;gap:6px;padding:0 10px;min-height:40px;border:2px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink);font-size:15px;position:relative}
+.belts input{position:absolute;opacity:0;pointer-events:none}
+.belts label:has(input:checked){border-color:var(--red);background:var(--redsoft)}
+.belts label:has(input:focus-visible){outline:3px solid var(--red)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}
+.dbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.danger{color:var(--red)}
 .sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0 4px;border-bottom:1px solid var(--line);margin-bottom:10px}
 @media(max-width:700px){
  header .top{padding:calc(10px + env(safe-area-inset-top)) 0 10px}
@@ -122,8 +137,7 @@ details{margin-bottom:12px;border-bottom:1px solid var(--line)}
   <nav id="nav" hidden>
     <a href="#jelenlet">Jelenlét</a>
     <a href="#statisztika">Statisztika</a>
-    <a href="#vizsga">Vizsga</a>
-    <a href="#tagok">Névsor<span class="long"> és edzésnapok</span></a>
+    <a href="#tagok">Névsor</a>
   </nav>
 </div></header>
 <main class="wrap">
@@ -159,11 +173,12 @@ details{margin-bottom:12px;border-bottom:1px solid var(--line)}
       <button id="all">Mindenki jelen</button>
       <button id="none" class="ghost">Pipák törlése</button>
     </div>
+    <div id="cxl" class="banner" hidden><b>Ez az edzés elmaradt.</b> Nem számít bele a részvételi arányba. <button id="uncancel" class="ghost" style="margin-top:8px">Mégis volt edzés</button></div>
     <div class="roll" id="roll"></div>
-    <div style="margin-top:12px"><button id="del" class="ghost" hidden>Edzés törlése</button></div>
-    <p class="muted" id="emptyroll" hidden>Még nincs senki a névsorban. Vedd fel a tagokat a <a href="#tagok">Névsor és edzésnapok</a> fülön.</p>
+    <div class="row" style="margin-top:12px"><button id="cancelBtn" class="ghost" hidden>Elmaradt az edzés</button><button id="del" class="ghost" hidden>Edzés törlése</button></div>
+    <p class="muted" id="emptyroll" hidden>Még nincs senki a névsorban. Vedd fel a tagokat a <a href="#tagok">Névsor</a> fülön.</p>
     <h2>Korábbi edzések</h2>
-    <div class="muted">Kattints egy edzésre a megnyitáshoz. A halványan jelölt napok edzésnapok, amelyekre még nincs rögzített jelenlét.</div>
+    <div class="muted">Kattints egy edzésre a megnyitáshoz. A halvány napok edzésnapok, amelyekre még nincs pipálás. Ha egy edzés elmaradt, nyisd meg, és jelöld elmaradtnak.</div>
     <div class="hist" id="hist"></div>
   </section>
 
@@ -191,37 +206,29 @@ details{margin-bottom:12px;border-bottom:1px solid var(--line)}
     <div class="scroll"><table class="mx" id="mx"></table></div>
   </section>
 
-  <section id="v-vizsga" hidden>
-    <details id="exset"><summary id="exsum">Vizsgafeltételek</summary>
-    <div class="row" style="margin-top:10px">
-      <label class="f">Edzések az előző vizsga óta (legalább)<input type="number" id="minS" min="0" step="1"></label>
-      <label class="f">Részvételi arány (legalább %)<input type="number" id="minR" min="0" max="100" step="1"></label>
-      <label class="f">Eltelt idő (legalább hónap)<input type="number" id="minM" min="0" step="1"></label>
-    </div>
-    <p class="muted">A dátum becslés: az illető utolsó 8 heti járási üteme alapján számoljuk, mikor éri el a szükséges edzésszámot. Vizsga után nyomd meg a „Vizsgázott” gombot: az öv eggyel feljebb lép, és újraindul a számolás.</p>
-    </details>
-    <div id="ex" class="el"></div>
-  </section>
-
   <section id="v-tagok" hidden>
+    <div class="mhead"><h2 id="mcount">Névsor</h2><button class="pri" id="addBtn">+ Új tag</button></div>
+    <input type="search" id="mq" placeholder="Keresés" style="width:100%;margin-bottom:6px">
+    <div id="mems" class="ml"></div>
+    <p class="muted">Koppints egy névre a szerkesztéshez. Az inaktív tag nem jelenik meg a pipálásnál, de a statisztikája megmarad.</p>
     <h2>Edzésnapok</h2>
-    <div class="muted" style="margin-bottom:8px">A hét mely napjain van edzés. Ezek alapján ugrik a naptár a következő edzésre, és jelzi a kihagyott rögzítéseket. Más napra is lehet rögzíteni jelenlétet.</div>
     <div class="days" id="days"></div>
-    <h2>Új tag</h2>
-    <form id="add" class="row">
-      <label class="f" style="flex:2;min-width:200px">Név<input type="text" id="nName" required autocomplete="off"></label>
-      <label class="f">Öv<select id="nBelt"></select></label>
-      <label class="f">Belépés<input type="date" id="nJoin"></label>
-      <label class="f">Utolsó vizsga<input type="date" id="nExam"></label>
-      <button class="pri" type="submit">Hozzáadás</button>
-    </form>
-    <h2>Névsor</h2>
-    <div class="muted">Név, öv, utolsó övvizsga dátuma, aktív-e. A változás azonnal mentődik. Inaktív tag nem jelenik meg a pipálásnál, de az adatai megmaradnak.</div>
-    <div id="mems"></div>
+    <p class="muted">Ezekre a napokra ugrik a naptár, és ezek a napok jelennek meg a korábbi edzések között, amíg nincs rájuk pipálás.</p>
   </section>
   </div>
 </main>
 <div class="toast" id="toast" role="status"></div>
+<dialog id="dlg">
+  <form id="mform" method="dialog">
+    <h2 id="dlgTitle">Új tag</h2>
+    <label class="f">Név<input type="text" id="fName" required autocomplete="off"></label>
+    <div class="f">Öv<div class="belts" id="fBelts"></div></div>
+    <label class="f">Belépés dátuma<input type="date" id="fJoin"></label>
+    <label class="chk" id="fActW"><input type="checkbox" id="fAct" checked> Aktív tag</label>
+    <div class="dbtn"><button type="button" class="ghost" id="fCancel">Mégse</button><button class="pri" type="submit" id="fSave">Mentés</button></div>
+    <button type="button" class="ghost danger" id="fDel" hidden>Tag törlése</button>
+  </form>
+</dialog>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -229,7 +236,9 @@ details{margin-bottom:12px;border-bottom:1px solid var(--line)}
 <script src="firebase-config.js"></script>
 <script>
 {
-const BELTS=[["Fehér","#ffffff"],["Sárga","#f5d000"],["Narancs","#f08a00"],["Piros","#d0021b"],["Zöld","#1f9d3a"],["Kék","#1c5fd1"],["Lila","#7b3fb8"],["Barna","#7a4a1e"],["Fekete","#111111"]];
+const BELTS=[["Fehér","#ffffff"],["Narancs","#f08a00"],["Kék","#1c5fd1"],["Sárga","#f5d000"],["Zöld","#1f9d3a"],["Barna","#7a4a1e"],["Fekete","#111111"]];
+const OLDB=["Fehér","Sárga","Narancs","Piros","Zöld","Kék","Lila","Barna","Fekete"]; // régi, számmal tárolt övek
+const bi=m=>{const n=typeof m?.belt==="number"?OLDB[m.belt]:m?.belt;const i=BELTS.findIndex(b=>b[0]===n);return i<0?0:i};
 const DAYS=[["H",1],["K",2],["Sze",3],["Cs",4],["P",5],["Szo",6],["V",0]];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -268,7 +277,7 @@ function save(path,get){
 }
 
 const mList=()=>Object.entries(S.members).map(([id,m])=>({id,...m})).sort((a,b)=>coll.compare(a.name||"",b.name||""));
-const sDates=()=>Object.keys(S.sessions).sort();
+const sDates=()=>Object.keys(S.sessions).filter(d=>!S.sessions[d].cancelled).sort();
 const isDay=s=>S.settings.days.includes(pd(s).getDay());
 
 /* ---------- Jelenlét ---------- */
@@ -284,7 +293,10 @@ function renderRoll(){
   $("date").value=d;
   $("dayname").textContent=fmt(d,{year:"numeric",month:"long",day:"numeric",weekday:"long"});
   $("dayinfo").textContent=sess?"Rögzített edzés":(isDay(d)?"Edzésnap, még nincs rögzítve. Az első pipával létrejön.":"Nem rendes edzésnap. Pipálással ide is rögzíthetsz edzést.");
-  $("del").hidden=!sess;
+  const cx=!!sess?.cancelled;
+  if(cx)$("dayinfo").textContent="Elmaradt edzés";
+  $("del").hidden=!sess;$("cxl").hidden=!cx;$("roll").hidden=cx;$("cancelBtn").hidden=cx||pres.size>0;
+  document.querySelector(".tools").hidden=cx;
   const q=ui.q.trim().toLowerCase();
   const list=mList().filter(m=>(m.active!==false||pres.has(m.id))&&(!q||(m.name||"").toLowerCase().includes(q)));
   const act=mList().filter(m=>m.active!==false||pres.has(m.id));
@@ -295,24 +307,25 @@ function renderRoll(){
   const box=$("roll");
   if(key!==rollKey){
     rollKey=key;
-    box.innerHTML=list.map(m=>`<button class="p" data-id="${esc(m.id)}" aria-pressed="false">${beltChip(m.belt)}<span class="nm">${esc(m.name)}</span><span class="ck">✓</span></button>`).join("");
+    box.innerHTML=list.map(m=>`<button class="p" data-id="${esc(m.id)}" aria-pressed="false">${beltChip(bi(m))}<span class="nm">${esc(m.name)}</span><span class="ck">✓</span></button>`).join("");
   }
   for(const b of box.children){const on=pres.has(b.dataset.id);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
   renderHist();
 }
+function saveSess(d){save("sessions/"+d,()=>{const s=S.sessions[d];return s?{date:d,present:s.present||[],updated:s.updated||Date.now(),...(s.cancelled?{cancelled:true}:{})}:null})}
 function setPresent(d,ids){
   const cur=S.sessions[d]||{date:d};
-  S.sessions[d]={...cur,date:d,present:[...ids],updated:Date.now()};
-  save("sessions/"+d,()=>{const s=S.sessions[d];return s?{date:d,present:s.present||[],updated:s.updated||Date.now()}:null});
+  S.sessions[d]={date:d,present:[...ids],updated:Date.now()};
+  saveSess(d);
   renderRoll();
 }
 function renderHist(){
-  const t=today(),rows=new Set(sDates().filter(x=>x<=t).slice(-20));
+  const t=today(),rows=new Set(Object.keys(S.sessions).sort().filter(x=>x<=t).slice(-20));
   if(S.settings.days.length)for(let i=0;i<28;i++){const x=addD(t,-i);if(isDay(x))rows.add(x)}
   const act=Math.max(1,mList().filter(m=>m.active!==false).length);
   const arr=[...rows].sort().reverse().slice(0,24);
   $("hist").innerHTML=arr.length?arr.map(x=>{const s=S.sessions[x],n=s?.present?.length||0;
-    return `<button class="h${s?"":" miss"}${x===ui.date?" cur":""}" data-d="${x}"><span>${esc(fmtW(x))}</span><span class="bar"><i style="width:${Math.min(100,n/act*100)}%"></i></span><span class="n">${s?n+" fő":"nincs"}</span></button>`}).join("")
+    return `<button class="h${s&&!s.cancelled?"":" miss"}${x===ui.date?" cur":""}" data-d="${x}"><span>${esc(fmtW(x))}</span><span class="bar"><i style="width:${s?.cancelled?0:Math.min(100,n/act*100)}%"></i></span><span class="n">${s?.cancelled?"elmaradt":s?n+" fő":"nincs"}</span></button>`}).join("")
     :`<p class="muted">Még nincs rögzített edzés.</p>`;
 }
 $("roll").addEventListener("click",e=>{const b=e.target.closest(".p");if(!b)return;
@@ -321,6 +334,8 @@ $("all").onclick=()=>{const p=new Set(S.sessions[ui.date]?.present||[]);mList().
 $("none").onclick=()=>{if(S.sessions[ui.date])setPresent(ui.date,[])};
 $("del").onclick=()=>{const b=$("del");if(b.dataset.c){delete S.sessions[ui.date];save("sessions/"+ui.date,()=>S.sessions[ui.date]?{date:ui.date,present:S.sessions[ui.date].present}:null);b.textContent="Edzés törlése";delete b.dataset.c;renderRoll();toast("Edzés törölve")}
   else{b.dataset.c=1;b.textContent="Biztosan törlöd? Kattints újra";setTimeout(()=>{b.textContent="Edzés törlése";delete b.dataset.c},4000)}};
+$("cancelBtn").onclick=()=>{const d=ui.date;S.sessions[d]={date:d,present:[],cancelled:true,updated:Date.now()};saveSess(d);renderRoll();toast("Elmaradtnak jelölve")};
+$("uncancel").onclick=()=>{const d=ui.date;S.sessions[d]={date:d,present:[],updated:Date.now()};saveSess(d);renderRoll()};
 $("hist").addEventListener("click",e=>{const b=e.target.closest(".h");if(b){ui.date=b.dataset.d;renderRoll();scrollTo({top:0,behavior:"smooth"})}});
 $("date").onchange=e=>{if(e.target.value){ui.date=e.target.value;renderRoll()}};
 $("prev").onclick=()=>{stepDay(-1);renderRoll()};
@@ -350,7 +365,7 @@ function renderStats(){
   $("kpi").innerHTML=[[ds.length,"edzés az időszakban"],[ds.length?Math.round(avgR*100)+"%":"–","átlagos részvétel"],[ds.length?avgH.toFixed(1):"–","fő átlagosan edzésenként"],[rows.filter(r=>r.att>0).length,"különböző résztvevő"]]
     .map(([v,l])=>`<div class="stat"><b>${v}</b><span class="muted">${l}</span></div>`).join("");
   const R=S.settings.minRate/100;
-  $("rate").innerHTML=rows.length?rows.map(r=>`<div class="rr">${beltChip(r.belt)}<span class="rn">${esc(r.name)}</span><span class="rc">${r.att} / ${r.held}</span>${r.rate==null?'<span class="muted rb">nincs edzés</span>':`<div class="bar rb${r.rate>=R?" ok":""}"><i style="width:${r.rate*100}%"></i></div><b class="rp">${Math.round(r.rate*100)}%</b>`}</div>`).join("")
+  $("rate").innerHTML=rows.length?rows.map(r=>`<div class="rr">${beltChip(bi(r))}<span class="rn">${esc(r.name)}</span><span class="rc">${r.att} / ${r.held}</span>${r.rate==null?'<span class="muted rb">nincs edzés</span>':`<div class="bar rb${r.rate>=R?" ok":""}"><i style="width:${r.rate*100}%"></i></div><b class="rp">${Math.round(r.rate*100)}%</b>`}</div>`).join("")
     :`<p class="muted">Nincs adat.</p>`;
   $("mx").innerHTML=ds.length?`<thead><tr><th>Név</th>${ds.map(d=>`<th>${esc(fmt(d,{month:"2-digit",day:"2-digit"}))}</th>`).join("")}<th>Össz.</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td>${ds.map(d=>{const on=S.sessions[d].present?.includes(r.id);return `<td class="${on?"y":"muted"}">${on?"●":(r.joined&&d<r.joined?"":"·")}</td>`}).join("")}<td><b>${r.att}</b></td></tr>`).join("")}</tbody>`
     :`<tbody><tr><td class="muted">Ebben az időszakban nincs rögzített edzés.</td></tr></tbody>`;
@@ -359,82 +374,50 @@ $("preset").onchange=e=>{ui.preset=e.target.value;if(ui.preset==="c"){const[f,t]
 $("from").onchange=e=>{ui.preset="c";ui.from=e.target.value;ui.to=$("to").value;renderStats()};
 $("to").onchange=e=>{ui.preset="c";ui.to=e.target.value;ui.from=$("from").value;renderStats()};
 
-/* ---------- Vizsga ---------- */
-function examInfo(m){
-  const st=S.settings,start=m.lastExam||m.joined||"0000-01-01",t=today();
-  const held=sDates().filter(d=>d>start&&d<=t&&(!m.joined||d>=m.joined));
-  const att=held.filter(d=>S.sessions[d].present?.includes(m.id)).length;
-  const rate=held.length?att/held.length:0;
-  const recent=held.filter(d=>d>addD(t,-56)&&S.sessions[d].present?.includes(m.id)).length/8;
-  const byMonths=m.lastExam||m.joined?addM(start,st.minMonths):t;
-  const need=Math.max(0,st.minSessions-att);
-  let bySess=need?(recent>0?addD(t,Math.ceil(need/recent*7)):null):t;
-  const okS=!need,okR=rate*100>=st.minRate,okM=byMonths<=t;
-  let est=bySess&&(bySess>byMonths?bySess:byMonths);
-  return{att,held:held.length,rate,okS,okR,okM,est,need,recent};
-}
-function renderExam(){
-  const st=S.settings;$("exsum").textContent="Vizsgafeltételek: "+st.minSessions+" edzés, "+st.minRate+"%, "+st.minMonths+" hónap (módosítás)";$("minS").value=st.minSessions;$("minR").value=st.minRate;$("minM").value=st.minMonths;
-  const ms=mList().filter(m=>m.active!==false);
-  const rows=ms.map(m=>({m,x:examInfo(m)})).sort((a,b)=>(a.x.est||"9")<(b.x.est||"9")?-1:1);
-  $("ex").innerHTML=rows.length?rows.map(({m,x})=>{
-    const nb=Math.min(m.belt+1,BELTS.length-1),ok=x.okS&&x.okR&&x.okM;
-    let stat,why=[];
-    if(ok)stat=`<span class="tag go">Mehet vizsgázni</span>`;
-    else{if(!x.okS)why.push("még "+x.need+" edzés kell");if(!x.okR)why.push("arány "+st.minRate+"% alatt");if(!x.okM)why.push("a "+st.minMonths+" hónap még nem telt le");
-      stat=`<span class="tag">${x.est&&x.okR?"kb. "+esc(fmt(x.est)):"Nem becsülhető"}</span>`}
-    return `<div class="ec"><div class="et"><b>${esc(m.name)}</b>${stat}</div>
-      <div class="muted">${beltChip(m.belt)} → ${beltChip(nb)} ${esc(BELTS[nb][0])} · ${m.lastExam?"utolsó vizsga: "+esc(fmt(m.lastExam)):"nincs vizsga megadva"}</div>
-      <div class="eb"><div class="bar${x.okS?" ok":""}"><i style="width:${Math.min(100,x.att/Math.max(1,st.minSessions)*100)}%"></i></div><span>${x.att} / ${st.minSessions} edzés · ${x.held?Math.round(x.rate*100)+"%":"–"}</span></div>
-      ${why.length?`<div class="muted">${esc(why.join(", "))}</div>`:""}
-      <button class="ghost" data-ex="${esc(m.id)}">Vizsgázott</button></div>`}).join("")
-    :`<p class="muted">Még nincs tag a névsorban.</p>`;
-}
 function saveSettings(){save("settings/main",()=>({...S.settings}))}
-for(const[id,k]of[["minS","minSessions"],["minR","minRate"],["minM","minMonths"]])$(id).onchange=e=>{const v=Math.max(0,Number(e.target.value)||0);S.settings={...S.settings,[k]:v};saveSettings();renderExam()};
-$("ex").addEventListener("click",e=>{const b=e.target.closest("[data-ex]");if(!b)return;
-  if(!b.dataset.c){b.dataset.c=1;b.textContent="Megerősítés: öv +1";setTimeout(()=>{if(b.isConnected){b.textContent="Vizsgázott";delete b.dataset.c}},4000);return}
-  const id=b.dataset.ex,m=S.members[id];S.members[id]={...m,belt:Math.min((m.belt||0)+1,BELTS.length-1),lastExam:today()};saveMember(id);toast(m.name+" új öve: "+BELTS[S.members[id].belt][0]);renderAll()});
 
 /* ---------- Tagok ---------- */
 function saveMember(id){save("members/"+id,()=>S.members[id]?{...S.members[id]}:null)}
-const beltOpts=sel=>BELTS.map(([n],i)=>`<option value="${i}"${i===sel?" selected":""}>${n}</option>`).join("");
-let memKey="";
+let editId=null;
 function renderMembers(){
   $("days").innerHTML=DAYS.map(([n,v])=>`<label><input type="checkbox" data-day="${v}"${S.settings.days.includes(v)?" checked":""}> ${n}</label>`).join("");
-  const list=mList(),key=list.map(m=>m.id).join("|");
-  const box=$("mems");
-  if(box.contains(document.activeElement)&&key===memKey)return; // don't disturb typing
-  memKey=key;
-  box.innerHTML=list.length?list.map(m=>`<div class="mem" data-id="${esc(m.id)}">
-    <label class="f nmw">Név<input type="text" data-k="name" value="${esc(m.name)}"></label>
-    <label class="f">Öv<select data-k="belt">${beltOpts(m.belt||0)}</select></label>
-    <label class="f">Utolsó vizsga<input type="date" data-k="lastExam" value="${esc(m.lastExam||"")}"></label>
-    <label class="f" style="align-items:center">Aktív<input type="checkbox" data-k="active"${m.active!==false?" checked":""}></label>
-    <button class="ghost" data-rm>Törlés</button></div>`).join("")
-    :`<p class="muted">${S.loaded.m?"Még üres a névsor.":"Betöltés…"}</p>`;
+  const all=mList(),q=($("mq").value||"").trim().toLowerCase(),list=all.filter(m=>!q||(m.name||"").toLowerCase().includes(q));
+  $("mcount").textContent="Névsor ("+all.filter(m=>m.active!==false).length+" fő)";
+  $("mems").innerHTML=list.length?list.map(m=>`<button class="mr${m.active===false?" off":""}" data-id="${esc(m.id)}">${beltChip(bi(m))}<span class="nm">${esc(m.name)}${m.active===false?' <span class="sub">inaktív</span>':""}</span><span class="sub">${esc(BELTS[bi(m)][0])}</span></button>`).join("")
+    :`<p class="muted">${S.loaded.m?(all.length?"Nincs találat.":"Még üres a névsor. Nyomd meg az „+ Új tag” gombot."):"Betöltés…"}</p>`;
 }
+$("mq").oninput=renderMembers;
 $("days").addEventListener("change",e=>{const v=Number(e.target.dataset.day),s=new Set(S.settings.days);e.target.checked?s.add(v):s.delete(v);S.settings={...S.settings,days:[...s].sort()};saveSettings();renderAll()});
-$("mems").addEventListener("change",e=>{const row=e.target.closest(".mem"),k=e.target.dataset.k;if(!row||!k)return;const id=row.dataset.id;
-  let v=e.target.type==="checkbox"?e.target.checked:e.target.value;if(k==="belt")v=Number(v);if(k==="name"){v=v.trim();if(!v){e.target.value=S.members[id].name;return}}
-  S.members[id]={...S.members[id],[k]:v};saveMember(id);rollKey="";toast("Mentve")});
-$("mems").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;const id=b.closest(".mem").dataset.id;
-  if(!b.dataset.c){b.dataset.c=1;b.textContent="Biztos? Végleges";setTimeout(()=>{if(b.isConnected){b.textContent="Törlés";delete b.dataset.c}},4000);return}
-  const n=S.members[id]?.name;delete S.members[id];saveMember(id);memKey="";toast(n+" törölve. Tipp: inaktiválással megmaradnak a statisztikái.");renderAll()});
-$("nBelt").innerHTML=beltOpts(0);$("nJoin").value=today();
-$("add").addEventListener("submit",e=>{e.preventDefault();const name=$("nName").value.trim();if(!name)return;
-  const id="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  S.members[id]={name,belt:Number($("nBelt").value),joined:$("nJoin").value||today(),lastExam:$("nExam").value||"",active:true};
-  saveMember(id);$("nName").value="";$("nExam").value="";$("nName").focus();toast(name+" felvéve");renderAll()});
+function openDlg(id){
+  editId=id;const m=id?S.members[id]:{belt:"Fehér",joined:today(),active:true};
+  $("dlgTitle").textContent=id?"Tag szerkesztése":"Új tag";
+  $("fName").value=m.name||"";$("fJoin").value=m.joined||"";$("fAct").checked=m.active!==false;$("fActW").hidden=!id;
+  $("fBelts").innerHTML=BELTS.map(([n],i)=>`<label><input type="radio" name="belt" value="${i}"${i===bi(m)?" checked":""}>${beltChip(i)} ${n}</label>`).join("");
+  const del=$("fDel");del.hidden=!id;del.textContent="Tag törlése";delete del.dataset.c;
+  $("dlg").showModal();if(!id)$("fName").focus();
+}
+$("addBtn").onclick=()=>openDlg(null);
+$("mems").addEventListener("click",e=>{const b=e.target.closest(".mr");if(b)openDlg(b.dataset.id)});
+$("fCancel").onclick=()=>$("dlg").close();
+$("mform").addEventListener("submit",e=>{e.preventDefault();const name=$("fName").value.trim();if(!name)return;
+  const belt=BELTS[Number(document.querySelector('#fBelts input:checked')?.value||0)][0];
+  const id=editId||"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const old=S.members[id]||{};
+  S.members[id]={...old,name,belt,joined:$("fJoin").value||old.joined||today(),active:editId?$("fAct").checked:true};
+  delete S.members[id].lastExam;
+  saveMember(id);rollKey="";$("dlg").close();toast(editId?"Mentve":name+" felvéve");renderAll()});
+$("fDel").onclick=()=>{const b=$("fDel");
+  if(!b.dataset.c){b.dataset.c=1;b.textContent="Biztosan törlöd? Koppints újra";return}
+  const n=S.members[editId]?.name;delete S.members[editId];saveMember(editId);$("dlg").close();toast(n+" törölve");renderAll()};
 
 /* ---------- Navigáció ---------- */
-const TABS=["jelenlet","statisztika","vizsga","tagok"];
+const TABS=["jelenlet","statisztika","tagok"];
 function route(){const h=location.hash.slice(1);ui.tab=TABS.includes(h)?h:"jelenlet";
   for(const t of TABS)$("v-"+t).hidden=t!==ui.tab;
   for(const a of $("nav").children)a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+ui.tab);
   renderAll()}
 function renderAll(){
-  if(ui.tab==="jelenlet")renderRoll();else if(ui.tab==="statisztika")renderStats();else if(ui.tab==="vizsga")renderExam();else renderMembers();
+  if(ui.tab==="jelenlet")renderRoll();else if(ui.tab==="statisztika")renderStats();else renderMembers();
 }
 addEventListener("hashchange",route);
 hot?.snapshot(()=>({date:ui.date,preset:ui.preset,from:ui.from,to:ui.to}));
