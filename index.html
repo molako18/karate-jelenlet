@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jelenlét">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Karate jelenléti napló</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -19,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system
 header{background:#111;color:#fff}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 .top{display:flex;align-items:center;gap:14px;padding:18px 0 10px}
-.dot{width:30px;height:30px;border-radius:50%;background:var(--red);flex:none}
+.logo{width:38px;height:38px;flex:none}
 h1{font-size:clamp(24px,4vw,34px);line-height:1.05;margin:0;font-weight:800}
 nav{display:flex;gap:4px;overflow-x:auto}
 nav a{color:#bbb;text-decoration:none;padding:12px 14px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
@@ -95,9 +98,19 @@ details{margin-bottom:12px;border-bottom:1px solid var(--line)}
 .ml{border-top:1px solid var(--line)}
 .mr{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;font-weight:600}
 .mr:hover{background:var(--soft)}.mr .nm{flex:1}.mr .sub{font-weight:400;font-size:13px;color:var(--mut)}.mr.off{opacity:.55}
-dialog{border:0;border-radius:14px;padding:18px;width:min(440px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 10px 40px #0006}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:90vh;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);box-shadow:0 -6px 40px #0006}
+dialog[open]{animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.shi{display:flex;gap:4px}
+.ib{width:44px;padding:0;display:grid;place-items:center;background:none;border:0;font-size:20px}
+#fTrash{color:var(--red)}
+.acts{display:grid;gap:10px;padding:12px;border-radius:12px;background:var(--soft)}
+.acts button{width:100%}
 dialog::backdrop{background:#0008}
-#mform{display:grid;gap:12px}#mform h2{margin:0}
+#mform{display:grid;gap:12px;padding:10px 18px calc(22px + env(safe-area-inset-bottom))}#mform h2{margin:0}
 .belts{display:flex;flex-wrap:wrap;gap:6px}
 .belts label{display:flex;align-items:center;gap:6px;padding:0 10px;min-height:40px;border:2px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink);font-size:15px;position:relative}
 .belts input{position:absolute;opacity:0;pointer-events:none}
@@ -106,10 +119,24 @@ dialog::backdrop{background:#0008}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px}
 .dbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .danger{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{min-height:38px;padding:0 12px;border-radius:20px;font-size:15px;background:none}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cal{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;max-width:420px}
+.calh{display:flex;justify-content:space-between;align-items:center}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:6px 0}
+.calg span{text-align:center;font-size:12px;color:var(--mut);padding:4px 0}
+.calg button{min-height:40px;padding:0;border:0;border-radius:8px;background:none;font-weight:400;position:relative}
+.calg button.has::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--red)}
+.calg button.in{background:var(--redsoft)}
+.calg button.end{background:var(--red);color:#fff;font-weight:700}
+.calg button.end::after{background:#fff}
+.calg button.td{outline:1px solid var(--mut)}
+.range{font-weight:700;margin-bottom:4px}
 .sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0 4px;border-bottom:1px solid var(--line);margin-bottom:10px}
 @media(max-width:700px){
  header .top{padding:calc(10px + env(safe-area-inset-top)) 0 10px}
- h1{font-size:20px}.dot{width:20px;height:20px}
+ h1{font-size:20px}.logo{width:28px;height:28px}
  nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#111;justify-content:space-around;gap:0;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid #333}
  nav a{flex:1;text-align:center;padding:14px 4px;font-size:14px;border-bottom:0;border-top:3px solid transparent}
  nav a[aria-current]{border-top-color:var(--red)}
@@ -133,7 +160,7 @@ dialog::backdrop{background:#0008}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="top"><div class="dot"></div><h1>Karate jelenléti napló</h1><span id="who" class="who" hidden><span id="whoMail"></span> <button id="logout" class="ghost">Kilépés</button></span></div>
+  <div class="top"><img src="logo.png" class="logo" alt=""><h1>Karate jelenléti napló</h1><span id="who" class="who" hidden><span id="whoMail"></span> <button id="logout" class="ghost">Kilépés</button></span></div>
   <nav id="nav" hidden>
     <a href="#jelenlet">Jelenlét</a>
     <a href="#statisztika">Statisztika</a>
@@ -183,24 +210,18 @@ dialog::backdrop{background:#0008}
   </section>
 
   <section id="v-statisztika" hidden>
-    <div class="row">
-      <label class="f">Időszak
-        <select id="preset">
-          <option value="m0">Ez a hónap</option>
-          <option value="m1">Előző hónap</option>
-          <option value="m3">Utolsó 3 hónap</option>
-          <option value="m6">Utolsó 6 hónap</option>
-          <option value="y0">Ez az év</option>
-          <option value="y1">Előző év</option>
-          <option value="c">Egyedi</option>
-        </select>
-      </label>
-      <label class="f">Ettől<input type="date" id="from"></label>
-      <label class="f">Eddig<input type="date" id="to"></label>
+    <div class="chips" id="presets">
+      <button data-p="m0">Ez a hónap</button><button data-p="m1">Előző hónap</button><button data-p="m3">3 hónap</button><button data-p="m6">6 hónap</button><button data-p="y0">Ez az év</button><button data-p="y1">Előző év</button><button data-p="c">Naptár…</button>
     </div>
+    <div id="cal" class="cal" hidden>
+      <div class="calh"><button id="calPrev" class="ghost" aria-label="Előző hónap">‹</button><b id="calTitle"></b><button id="calNext" class="ghost" aria-label="Következő hónap">›</button></div>
+      <div class="calg" id="calGrid"></div>
+      <div class="muted" id="calHint"></div>
+    </div>
+    <div class="range" id="rangeTxt"></div>
     <div class="stats" id="kpi"></div>
     <h2>Részvételi arány</h2>
-    <div class="muted">Csak az időszakban rögzített edzések számítanak, és mindenkinél csak a belépése utániak.</div>
+    <div class="muted">Csak azok az edzések számítanak, ahol legalább egy ember jelen volt, és mindenkinél csak a belépése utániak.</div>
     <div id="rate" class="rl"></div>
     <h2>Napló</h2>
     <div class="scroll"><table class="mx" id="mx"></table></div>
@@ -219,14 +240,17 @@ dialog::backdrop{background:#0008}
 </main>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dlg">
-  <form id="mform" method="dialog">
-    <h2 id="dlgTitle">Új tag</h2>
-    <label class="f">Név<input type="text" id="fName" required autocomplete="off"></label>
+  <form id="mform">
+    <div class="grab"></div>
+    <div class="sh"><h2 id="dlgTitle">Új tag</h2><span class="shi"><button type="button" class="ib" id="fTrash" aria-label="Törlés vagy inaktiválás"></button><button type="button" class="ib" id="fClose" aria-label="Bezárás">✕</button></span></div>
+    <div id="fActs" class="acts" hidden>
+      <div><button type="button" id="fInact">Inaktiválás</button><div class="muted" id="fInactTxt"></div></div>
+      <div><button type="button" class="danger" id="fDel">Végleges törlés</button><div class="muted">A tag és a jelenléti adatai is eltűnnek.</div></div>
+    </div>
+    <label class="f">Név<input type="text" id="fName" autocomplete="off" enterkeyhint="done"></label>
     <div class="f">Öv<div class="belts" id="fBelts"></div></div>
     <label class="f">Belépés dátuma<input type="date" id="fJoin"></label>
-    <label class="chk" id="fActW"><input type="checkbox" id="fAct" checked> Aktív tag</label>
-    <div class="dbtn"><button type="button" class="ghost" id="fCancel">Mégse</button><button class="pri" type="submit" id="fSave">Mentés</button></div>
-    <button type="button" class="ghost danger" id="fDel" hidden>Tag törlése</button>
+    <div class="muted" id="fNote"></div>
   </form>
 </dialog>
 
@@ -277,7 +301,7 @@ function save(path,get){
 }
 
 const mList=()=>Object.entries(S.members).map(([id,m])=>({id,...m})).sort((a,b)=>coll.compare(a.name||"",b.name||""));
-const sDates=()=>Object.keys(S.sessions).filter(d=>!S.sessions[d].cancelled).sort();
+const sDates=()=>Object.keys(S.sessions).filter(d=>!S.sessions[d].cancelled&&S.sessions[d].present?.length>0).sort();
 const isDay=s=>S.settings.days.includes(pd(s).getDay());
 
 /* ---------- Jelenlét ---------- */
@@ -355,7 +379,7 @@ function range(){
   return[(y-1)+"-01-01",(y-1)+"-12-31"];
 }
 function renderStats(){
-  const[f,t]=range();$("preset").value=ui.preset;$("from").value=f;$("to").value=t;
+  const[f,t]=range();renderCal(f,t);
   const ds=sDates().filter(d=>d>=f&&d<=t);
   const ms=mList().filter(m=>m.active!==false||ds.some(d=>S.sessions[d].present?.includes(m.id)));
   const rows=ms.map(m=>{const held=ds.filter(d=>!m.joined||d>=m.joined),att=held.filter(d=>S.sessions[d].present?.includes(m.id)).length;
@@ -370,15 +394,37 @@ function renderStats(){
   $("mx").innerHTML=ds.length?`<thead><tr><th>Név</th>${ds.map(d=>`<th>${esc(fmt(d,{month:"2-digit",day:"2-digit"}))}</th>`).join("")}<th>Össz.</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td>${ds.map(d=>{const on=S.sessions[d].present?.includes(r.id);return `<td class="${on?"y":"muted"}">${on?"●":(r.joined&&d<r.joined?"":"·")}</td>`}).join("")}<td><b>${r.att}</b></td></tr>`).join("")}</tbody>`
     :`<tbody><tr><td class="muted">Ebben az időszakban nincs rögzített edzés.</td></tr></tbody>`;
 }
-$("preset").onchange=e=>{ui.preset=e.target.value;if(ui.preset==="c"){const[f,t]=range();ui.from=f;ui.to=t}renderStats()};
-$("from").onchange=e=>{ui.preset="c";ui.from=e.target.value;ui.to=$("to").value;renderStats()};
-$("to").onchange=e=>{ui.preset="c";ui.to=e.target.value;ui.from=$("from").value;renderStats()};
+let calM=null,pickA=null;
+const MON=["január","február","március","április","május","június","július","augusztus","szeptember","október","november","december"];
+function renderCal(f,t){
+  for(const b of $("presets").children)b.setAttribute("aria-pressed",b.dataset.p===ui.preset);
+  $("cal").hidden=ui.preset!=="c";
+  $("rangeTxt").textContent=fmt(f)+" – "+fmt(t);
+  if(ui.preset!=="c")return;
+  if(!calM)calM=t.slice(0,7);
+  const[y,m]=calM.split("-").map(Number),first=new Date(y,m-1,1),off=(first.getDay()+6)%7,n=new Date(y,m,0).getDate();
+  $("calTitle").textContent=y+". "+MON[m-1];
+  const has=new Set(sDates()),td=today();let html=["H","K","Sze","Cs","P","Szo","V"].map(d=>`<span>${d}</span>`).join("")+"<span></span>".repeat(off);
+  for(let d=1;d<=n;d++){const s=y+"-"+pad(m)+"-"+pad(d);const cls=[has.has(s)?"has":"",s>=f&&s<=t?"in":"",(s===f||s===t)?"end":"",s===td?"td":""].join(" ");
+    html+=`<button type="button" class="${cls}" data-d="${s}">${d}</button>`}
+  $("calGrid").innerHTML=html;
+  $("calHint").textContent=pickA?"Most koppints a záró napra.":"Koppints a kezdő napra, majd a záró napra. A piros pont edzést jelöl.";
+}
+$("presets").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;
+  if(b.dataset.p==="c"&&ui.preset!=="c"){const[f,t]=range();ui.from=f;ui.to=t;calM=t.slice(0,7);pickA=null}
+  ui.preset=b.dataset.p;renderStats()});
+$("calGrid").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;const d=b.dataset.d;
+  if(!pickA){pickA=d;ui.from=d;ui.to=d}else{[ui.from,ui.to]=pickA<d?[pickA,d]:[d,pickA];pickA=null}
+  renderStats()});
+const calStep=n=>{const[y,m]=calM.split("-").map(Number),d=new Date(y,m-1+n,1);calM=d.getFullYear()+"-"+pad(d.getMonth()+1);renderStats()};
+$("calPrev").onclick=()=>calStep(-1);$("calNext").onclick=()=>calStep(1);
+
 
 function saveSettings(){save("settings/main",()=>({...S.settings}))}
 
 /* ---------- Tagok ---------- */
 function saveMember(id){save("members/"+id,()=>S.members[id]?{...S.members[id]}:null)}
-let editId=null;
+let editId=null,isNew=false,nameT=null;
 function renderMembers(){
   $("days").innerHTML=DAYS.map(([n,v])=>`<label><input type="checkbox" data-day="${v}"${S.settings.days.includes(v)?" checked":""}> ${n}</label>`).join("");
   const all=mList(),q=($("mq").value||"").trim().toLowerCase(),list=all.filter(m=>!q||(m.name||"").toLowerCase().includes(q));
@@ -388,27 +434,52 @@ function renderMembers(){
 }
 $("mq").oninput=renderMembers;
 $("days").addEventListener("change",e=>{const v=Number(e.target.dataset.day),s=new Set(S.settings.days);e.target.checked?s.add(v):s.delete(v);S.settings={...S.settings,days:[...s].sort()};saveSettings();renderAll()});
+const TRASH='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
+function sheetActs(){
+  const m=S.members[editId]||{},on=m.active!==false;
+  $("fInact").textContent=on?"Inaktiválás":"Újra aktív";
+  $("fInactTxt").textContent=on?"Nem jelenik meg a pipálásnál, a statisztikája megmarad.":"Újra megjelenik a pipálásnál.";
+}
 function openDlg(id){
-  editId=id;const m=id?S.members[id]:{belt:"Fehér",joined:today(),active:true};
-  $("dlgTitle").textContent=id?"Tag szerkesztése":"Új tag";
-  $("fName").value=m.name||"";$("fJoin").value=m.joined||"";$("fAct").checked=m.active!==false;$("fActW").hidden=!id;
+  isNew=!id;editId=id||"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const m=id?S.members[id]:{belt:"Fehér",joined:today(),active:true};
+  $("dlgTitle").textContent=id?"Tag adatai":"Új tag";
+  $("fName").value=m.name||"";$("fJoin").value=m.joined||today();
   $("fBelts").innerHTML=BELTS.map(([n],i)=>`<label><input type="radio" name="belt" value="${i}"${i===bi(m)?" checked":""}>${beltChip(i)} ${n}</label>`).join("");
-  const del=$("fDel");del.hidden=!id;del.textContent="Tag törlése";delete del.dataset.c;
-  $("dlg").showModal();if(!id)$("fName").focus();
+  $("fTrash").hidden=isNew;$("fActs").hidden=true;
+  const del=$("fDel");del.textContent="Végleges törlés";delete del.dataset.c;
+  $("fNote").textContent=isNew?"Írd be a nevet. Minden változás azonnal mentődik.":"Minden változás azonnal mentődik.";
+  sheetActs();
+  $("dlg").showModal();if(isNew)$("fName").focus();
+}
+function commit(){
+  const name=$("fName").value.trim();
+  if(!name){if(!isNew)$("fName").value=S.members[editId]?.name||"";return}
+  const belt=BELTS[Number(document.querySelector('#fBelts input:checked')?.value||0)][0];
+  const old=S.members[editId]||{active:true};
+  const nw={...old,name,belt,joined:$("fJoin").value||old.joined||today(),active:old.active!==false};delete nw.lastExam;
+  if(JSON.stringify(nw)===JSON.stringify(S.members[editId]))return;
+  S.members[editId]=nw;saveMember(editId);rollKey="";
+  if(isNew){isNew=false;$("fTrash").hidden=false;$("dlgTitle").textContent="Tag adatai";toast(name+" felvéve")}else toast("Mentve");
+  renderAll();
 }
 $("addBtn").onclick=()=>openDlg(null);
 $("mems").addEventListener("click",e=>{const b=e.target.closest(".mr");if(b)openDlg(b.dataset.id)});
-$("fCancel").onclick=()=>$("dlg").close();
-$("mform").addEventListener("submit",e=>{e.preventDefault();const name=$("fName").value.trim();if(!name)return;
-  const belt=BELTS[Number(document.querySelector('#fBelts input:checked')?.value||0)][0];
-  const id=editId||"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const old=S.members[id]||{};
-  S.members[id]={...old,name,belt,joined:$("fJoin").value||old.joined||today(),active:editId?$("fAct").checked:true};
-  delete S.members[id].lastExam;
-  saveMember(id);rollKey="";$("dlg").close();toast(editId?"Mentve":name+" felvéve");renderAll()});
+$("fName").addEventListener("input",()=>{clearTimeout(nameT);nameT=setTimeout(commit,900)});
+$("fName").addEventListener("change",()=>{clearTimeout(nameT);commit()});
+$("fBelts").addEventListener("change",commit);
+$("fJoin").addEventListener("change",commit);
+$("mform").addEventListener("submit",e=>{e.preventDefault();clearTimeout(nameT);commit();$("fName").blur()});
+const closeDlg=()=>{clearTimeout(nameT);commit();$("dlg").close()};
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))closeDlg()});
+$("dlg").addEventListener("cancel",e=>{e.preventDefault();closeDlg()});
+$("fClose").onclick=closeDlg;
+$("fTrash").innerHTML=TRASH;
+$("fTrash").onclick=()=>{$("fActs").hidden=!$("fActs").hidden;sheetActs()};
+$("fInact").onclick=()=>{const m=S.members[editId];if(!m)return;S.members[editId]={...m,active:m.active===false};saveMember(editId);rollKey="";sheetActs();$("fActs").hidden=true;toast(S.members[editId].active?"Újra aktív":"Inaktiválva");renderAll()};
 $("fDel").onclick=()=>{const b=$("fDel");
-  if(!b.dataset.c){b.dataset.c=1;b.textContent="Biztosan törlöd? Koppints újra";return}
-  const n=S.members[editId]?.name;delete S.members[editId];saveMember(editId);$("dlg").close();toast(n+" törölve");renderAll()};
+  if(!b.dataset.c){b.dataset.c=1;b.textContent="Biztosan? Koppints újra";return}
+  const n=S.members[editId]?.name;delete S.members[editId];saveMember(editId);isNew=true;$("dlg").close();toast(n+" törölve");renderAll()};
 
 /* ---------- Navigáció ---------- */
 const TABS=["jelenlet","statisztika","tagok"];
