@@ -131,6 +131,12 @@ details{margin-bottom:12px;border-bottom:1px solid var(--line)}
   <section id="login" hidden>
     <h2>Belépés</h2>
     <p id="loginTxt">A napló csak azoknak érhető el, akiket az edzők felvettek. Lépj be a Google-fiókoddal.</p>
+    <div id="inapp" class="banner" style="text-align:left" hidden>
+      <b>Ezt az oldalt egy alkalmazás (pl. Messenger) beépített böngészője nyitotta meg.</b> Itt a Google nem engedi a belépést. Nyisd meg Chrome-ban vagy Safariban:
+      <ul style="margin:8px 0;padding-left:20px"><li>koppints a jobb felső <b>⋯</b> vagy <b>⋮</b> menüre, és válaszd a <b>Megnyitás böngészőben</b> (Open in browser) lehetőséget,</li><li>vagy másold ki a linket, és illeszd be a Chrome-ba vagy a Safariba.</li></ul>
+      <div class="row"><a id="chromeBtn" class="pri" hidden style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--red);color:#fff;text-decoration:none;font-weight:600">Megnyitás Chrome-ban</a><button id="copyBtn" type="button">Link másolása</button></div>
+      <div class="muted" id="linkTxt" style="margin-top:8px;word-break:break-all"></div>
+    </div>
     <button id="gbtn" class="pri">Belépés Google-fiókkal</button>
   </section>
   <div id="app" hidden>
@@ -441,7 +447,14 @@ function start(d){
   if(!window.FIREBASE_CONFIG?.apiKey||!window.firebase){clearTimeout(timer);banner("Hiányzik a Firebase beállítás (firebase-config.js). Lásd a README-t.");return}
   const fb=firebase.initializeApp(window.FIREBASE_CONFIG),auth=fb.auth(),fs=fb.firestore();
   let unsub=[];
-  $("gbtn").onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>toast("Belépési hiba: "+(e.code||"")));
+  const ua=navigator.userAgent||"",inApp=/FBAN|FBAV|FB_IAB|FBIOS|FB4A|Messenger|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|Snapchat|; wv\)/i.test(ua);
+  const url=location.href.split("#")[0];
+  if(inApp){$("inapp").hidden=false;$("linkTxt").textContent=url;$("gbtn").textContent="Mégis megpróbálom itt";$("gbtn").className="ghost";
+    if(/Android/i.test(ua)){const c=$("chromeBtn");c.hidden=false;c.href="intent://"+url.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(url)+";end"}}
+  $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(url);toast("Link kimásolva")}catch(e){const r=document.createRange();r.selectNodeContents($("linkTxt"));getSelection().removeAllRanges();getSelection().addRange(r);toast("Jelöld ki és másold a linket")}};
+  $("gbtn").onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{
+    if(/popup-blocked|operation-not-supported|web-storage-unsupported|disallowed/i.test(e.code||"")){$("inapp").hidden=false;$("linkTxt").textContent=url}
+    else if(!/popup-closed|cancelled-popup/.test(e.code||""))toast("Belépési hiba: "+(e.code||""))});
   $("logout").onclick=()=>auth.signOut();
   auth.onAuthStateChanged(u=>{
     unsub.forEach(f=>f());unsub=[];db=null;S.loaded={m:0,s:0,c:0};
