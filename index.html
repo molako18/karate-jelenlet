@@ -82,6 +82,15 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.h{grid-template-columns:minmax(0,1fr) 5em 3em}}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--red)}
 details{margin-bottom:12px;border-bottom:1px solid var(--line)}
+.rl{display:grid;gap:2px;margin-top:10px}
+.rr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"c n k" "b b p";gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rr .belt{grid-area:c}.rn{grid-area:n;font-weight:600}.rc{grid-area:k;color:var(--mut);font-size:14px}.rb{grid-area:b}.rp{grid-area:p;width:3em;text-align:right}
+@media(min-width:701px){.rr{grid-template-columns:auto minmax(0,14em) 5em minmax(0,1fr) 3.5em;grid-template-areas:"c n k b p"}}
+.el{display:grid;gap:10px}
+.ec{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.et{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:17px}
+.eb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.ec button{justify-self:start;min-height:40px}
 .sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0 4px;border-bottom:1px solid var(--line);margin-bottom:10px}
 @media(max-width:700px){
  header .top{padding:calc(10px + env(safe-area-inset-top)) 0 10px}
@@ -102,7 +111,6 @@ details{margin-bottom:12px;border-bottom:1px solid var(--line)}
  .row label.f{flex:1 1 140px}
  .who{font-size:12px}#whoMail{display:none}
  .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
- #ex button{width:100%}
 }
 @media(prefers-reduced-motion:no-preference){.p{transition:background .12s,border-color .12s}}
 </style>
@@ -171,7 +179,7 @@ details{margin-bottom:12px;border-bottom:1px solid var(--line)}
     <div class="stats" id="kpi"></div>
     <h2>Részvételi arány</h2>
     <div class="muted">Csak az időszakban rögzített edzések számítanak, és mindenkinél csak a belépése utániak.</div>
-    <table class="stack" id="rate"><thead><tr><th>Név</th><th>Öv</th><th>Jelen</th><th>Edzés</th><th style="width:34%">Arány</th></tr></thead><tbody></tbody></table>
+    <div id="rate" class="rl"></div>
     <h2>Napló</h2>
     <div class="scroll"><table class="mx" id="mx"></table></div>
   </section>
@@ -185,7 +193,7 @@ details{margin-bottom:12px;border-bottom:1px solid var(--line)}
     </div>
     <p class="muted">A dátum becslés: az illető utolsó 8 heti járási üteme alapján számoljuk, mikor éri el a szükséges edzésszámot. Vizsga után nyomd meg a „Vizsgázott” gombot: az öv eggyel feljebb lép, és újraindul a számolás.</p>
     </details>
-    <table class="stack" id="ex"><thead><tr><th>Név</th><th>Öv most → következő</th><th>Edzés</th><th>Arány</th><th>Állapot</th><th></th></tr></thead><tbody></tbody></table>
+    <div id="ex" class="el"></div>
   </section>
 
   <section id="v-tagok" hidden>
@@ -335,8 +343,8 @@ function renderStats(){
   $("kpi").innerHTML=[[ds.length,"edzés az időszakban"],[ds.length?Math.round(avgR*100)+"%":"–","átlagos részvétel"],[ds.length?avgH.toFixed(1):"–","fő átlagosan edzésenként"],[rows.filter(r=>r.att>0).length,"különböző résztvevő"]]
     .map(([v,l])=>`<div class="stat"><b>${v}</b><span class="muted">${l}</span></div>`).join("");
   const R=S.settings.minRate/100;
-  $("rate").tBodies[0].innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${beltChip(r.belt)} ${esc(BELTS[r.belt]?.[0]||"")}</td><td class="n">${r.att}</td><td class="n">${r.held}</td><td>${r.rate==null?'<span class="muted">nincs edzés</span>':`<div style="display:flex;gap:8px;align-items:center"><div class="bar${r.rate>=R?" ok":""}" style="flex:1"><i style="width:${r.rate*100}%"></i></div><b style="width:3em;text-align:right">${Math.round(r.rate*100)}%</b></div>`}</td></tr>`).join("")
-    :`<tr><td colspan="5" class="muted">Nincs adat.</td></tr>`;
+  $("rate").innerHTML=rows.length?rows.map(r=>`<div class="rr">${beltChip(r.belt)}<span class="rn">${esc(r.name)}</span><span class="rc">${r.att} / ${r.held}</span>${r.rate==null?'<span class="muted rb">nincs edzés</span>':`<div class="bar rb${r.rate>=R?" ok":""}"><i style="width:${r.rate*100}%"></i></div><b class="rp">${Math.round(r.rate*100)}%</b>`}</div>`).join("")
+    :`<p class="muted">Nincs adat.</p>`;
   $("mx").innerHTML=ds.length?`<thead><tr><th>Név</th>${ds.map(d=>`<th>${esc(fmt(d,{month:"2-digit",day:"2-digit"}))}</th>`).join("")}<th>Össz.</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td>${ds.map(d=>{const on=S.sessions[d].present?.includes(r.id);return `<td class="${on?"y":"muted"}">${on?"●":(r.joined&&d<r.joined?"":"·")}</td>`}).join("")}<td><b>${r.att}</b></td></tr>`).join("")}</tbody>`
     :`<tbody><tr><td class="muted">Ebben az időszakban nincs rögzített edzés.</td></tr></tbody>`;
 }
@@ -362,14 +370,18 @@ function renderExam(){
   const st=S.settings;$("exsum").textContent="Vizsgafeltételek: "+st.minSessions+" edzés, "+st.minRate+"%, "+st.minMonths+" hónap (módosítás)";$("minS").value=st.minSessions;$("minR").value=st.minRate;$("minM").value=st.minMonths;
   const ms=mList().filter(m=>m.active!==false);
   const rows=ms.map(m=>({m,x:examInfo(m)})).sort((a,b)=>(a.x.est||"9")<(b.x.est||"9")?-1:1);
-  $("ex").tBodies[0].innerHTML=rows.length?rows.map(({m,x})=>{
+  $("ex").innerHTML=rows.length?rows.map(({m,x})=>{
     const nb=Math.min(m.belt+1,BELTS.length-1),ok=x.okS&&x.okR&&x.okM;
-    let stat;
+    let stat,why=[];
     if(ok)stat=`<span class="tag go">Mehet vizsgázni</span>`;
-    else{const why=[];if(!x.okS)why.push("még "+x.need+" edzés");if(!x.okR)why.push("arány "+st.minRate+"% alatt");if(!x.okM)why.push("idő még nem telt le");
-      stat=`<span class="tag">${x.est&&x.okR?"kb. "+esc(fmt(x.est)):"Nem becsülhető"}</span><div class="muted">${esc(why.join(", "))}</div>`}
-    return `<tr><td><b>${esc(m.name)}</b><div class="muted">${m.lastExam?"Utolsó vizsga: "+esc(fmt(m.lastExam)):"Nincs vizsga megadva"}</div></td><td>${beltChip(m.belt)} → ${beltChip(nb)} ${esc(BELTS[nb][0])}</td><td><div class="bar${x.okS?" ok":""}" style="max-width:140px"><i style="width:${Math.min(100,x.att/Math.max(1,st.minSessions)*100)}%"></i></div><span class="muted">${x.att} / ${st.minSessions}</span></td><td>${x.held?Math.round(x.rate*100)+"%":"–"}</td><td>${stat}</td><td><button class="ghost" data-ex="${esc(m.id)}">Vizsgázott</button></td></tr>`}).join("")
-    :`<tr><td colspan="6" class="muted">Még nincs tag a névsorban.</td></tr>`;
+    else{if(!x.okS)why.push("még "+x.need+" edzés kell");if(!x.okR)why.push("arány "+st.minRate+"% alatt");if(!x.okM)why.push("a "+st.minMonths+" hónap még nem telt le");
+      stat=`<span class="tag">${x.est&&x.okR?"kb. "+esc(fmt(x.est)):"Nem becsülhető"}</span>`}
+    return `<div class="ec"><div class="et"><b>${esc(m.name)}</b>${stat}</div>
+      <div class="muted">${beltChip(m.belt)} → ${beltChip(nb)} ${esc(BELTS[nb][0])} · ${m.lastExam?"utolsó vizsga: "+esc(fmt(m.lastExam)):"nincs vizsga megadva"}</div>
+      <div class="eb"><div class="bar${x.okS?" ok":""}"><i style="width:${Math.min(100,x.att/Math.max(1,st.minSessions)*100)}%"></i></div><span>${x.att} / ${st.minSessions} edzés · ${x.held?Math.round(x.rate*100)+"%":"–"}</span></div>
+      ${why.length?`<div class="muted">${esc(why.join(", "))}</div>`:""}
+      <button class="ghost" data-ex="${esc(m.id)}">Vizsgázott</button></div>`}).join("")
+    :`<p class="muted">Még nincs tag a névsorban.</p>`;
 }
 function saveSettings(){save("settings/main",()=>({...S.settings}))}
 for(const[id,k]of[["minS","minSessions"],["minR","minRate"],["minM","minMonths"]])$(id).onchange=e=>{const v=Math.max(0,Number(e.target.value)||0);S.settings={...S.settings,[k]:v};saveSettings();renderExam()};
