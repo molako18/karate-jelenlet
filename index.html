@@ -137,6 +137,7 @@ details{margin-bottom:12px;border-bottom:1px solid var(--line)}
       <div class="row"><a id="chromeBtn" class="pri" hidden style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--red);color:#fff;text-decoration:none;font-weight:600">Megnyitás Chrome-ban</a><button id="copyBtn" type="button">Link másolása</button></div>
       <div class="muted" id="linkTxt" style="margin-top:8px;word-break:break-all"></div>
     </div>
+    <div id="gsi" style="display:flex;justify-content:center;min-height:44px" hidden></div>
     <button id="gbtn" class="pri">Belépés Google-fiókkal</button>
   </section>
   <div id="app" hidden>
@@ -452,19 +453,27 @@ function start(d){
   if(inApp){$("inapp").hidden=false;$("linkTxt").textContent=url;$("gbtn").textContent="Mégis megpróbálom itt";$("gbtn").className="ghost";
     if(/Android/i.test(ua)){const c=$("chromeBtn");c.hidden=false;c.href="intent://"+url.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(url)+";end"}}
   $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(url);toast("Link kimásolva")}catch(e){const r=document.createRange();r.selectNodeContents($("linkTxt"));getSelection().removeAllRanges();getSelection().addRange(r);toast("Jelöld ki és másold a linket")}};
+  const useGsi=!!window.GOOGLE_CLIENT_ID&&!inApp;
+  if(useGsi){$("gbtn").hidden=true;$("gsi").hidden=false;
+    const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;
+    s.onload=()=>{google.accounts.id.initialize({client_id:window.GOOGLE_CLIENT_ID,auto_select:false,use_fedcm_for_prompt:true,
+      callback:r=>auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential)).catch(e=>toast("Belépési hiba: "+(e.code||"")))});
+      google.accounts.id.renderButton($("gsi"),{theme:"filled_black",size:"large",shape:"rectangular",text:"signin_with",locale:"hu",width:280})};
+    s.onerror=()=>{$("gsi").hidden=true;$("gbtn").hidden=false};
+    document.head.appendChild(s)}
   $("gbtn").onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{
     if(/popup-blocked|operation-not-supported|web-storage-unsupported|disallowed/i.test(e.code||"")){$("inapp").hidden=false;$("linkTxt").textContent=url}
     else if(!/popup-closed|cancelled-popup/.test(e.code||""))toast("Belépési hiba: "+(e.code||""))});
-  $("logout").onclick=()=>auth.signOut();
+  $("logout").onclick=()=>{try{google.accounts.id.disableAutoSelect()}catch(e){}auth.signOut()};
   auth.onAuthStateChanged(u=>{
     unsub.forEach(f=>f());unsub=[];db=null;S.loaded={m:0,s:0,c:0};
     $("who").hidden=!u;$("whoMail").textContent=u?.email||"";
     $("login").hidden=!!u;$("app").hidden=!u;$("nav").hidden=!u;
-    if(!u){clearTimeout(timer);banner("");$("gbtn").hidden=false;$("loginTxt").textContent="A napló csak azoknak érhető el, akiket az edzők felvettek. Lépj be a Google-fiókoddal.";return}
+    if(!u){clearTimeout(timer);banner("");$("gbtn").hidden=useGsi;$("gsi").hidden=!useGsi;$("loginTxt").textContent="A napló csak azoknak érhető el, akiket az edzők felvettek. Lépj be a Google-fiókoddal.";return}
     db=fs;clearTimeout(timer);timer=setTimeout(()=>banner("Az adatok még nem érhetők el. Ha ez sokáig így marad, frissítsd az oldalt."),10000);
-    const denied=e=>{if(e?.code==="permission-denied"){clearTimeout(timer);banner("");$("app").hidden=true;$("nav").hidden=true;$("login").hidden=false;$("gbtn").hidden=true;
+    const denied=e=>{if(e?.code==="permission-denied"){clearTimeout(timer);banner("");$("app").hidden=true;$("nav").hidden=true;$("login").hidden=false;$("gbtn").hidden=true;$("gsi").hidden=true;
       $("loginTxt").textContent="A(z) "+u.email+" címnek nincs hozzáférése. Kérd meg az edzőt, hogy vegye fel a hozzáférési listára, majd lépj ki és be újra.";}else fail(e)};
-    $("gbtn").hidden=false;
+    $("gbtn").hidden=useGsi;$("gsi").hidden=!useGsi;
     unsub.push(db.collection("members").onSnapshot(s=>{S.members={};for(const x of s.docs)S.members[x.id]=x.data();if(!s.metadata.fromCache)S.loaded.m=1;ready();renderAll()},denied));
     unsub.push(db.collection("sessions").onSnapshot(s=>{const n={};for(const x of s.docs){n[x.id]=x.data()}
       for(const p in pend){const d=p.split("/")[1];if(p.startsWith("sessions/")){if(S.sessions[d])n[d]=S.sessions[d];else delete n[d]}}

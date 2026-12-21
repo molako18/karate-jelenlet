@@ -7,3 +7,7 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "838640393916",
   appId: "1:838640393916:web:c4686cd9650318a94b7ab9"
 };
+
+// Google belépés gomb (Android Chrome miatt). A Firebase konzolban:
+// Authentication → Sign-in method → Google → Web SDK configuration → Web client ID
+window.GOOGLE_CLIENT_ID = "";
