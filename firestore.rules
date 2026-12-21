@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Csak ezek a Google-fiókok olvashatják és írhatják a naplót.
+    // Új edző felvétele: írd be az e-mail-címét kisbetűvel, majd a Firebase konzolban nyomd meg a Publish gombot.
+    function allowed() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          "elso.edzo@gmail.com",
+          "masodik.edzo@gmail.com"
+        ];
+    }
+    match /{document=**} {
+      allow read, write: if allowed();
+    }
+  }
+}
