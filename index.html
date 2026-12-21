@@ -130,8 +130,10 @@ table{border-collapse:collapse;width:100%}
 
 /* lapok és ablakok */
 dialog{border:0;padding:0;color:var(--ink);background:var(--card)}
-dialog::backdrop{background:rgba(0,0,0,.4)}
-dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;border-radius:20px 20px 0 0;background:var(--bg)}
+dialog::backdrop{background:light-dark(rgba(0,0,0,.4),rgba(0,0,0,.6))}
+dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;border-radius:20px 20px 0 0;background:light-dark(#F2F2F7,#1C1C1E)}
+dialog.sheet input,dialog.sheet .belts label{background:light-dark(#fff,#2C2C2E)}
+dialog.sheet .ib{background:light-dark(#E3E3E8,#3A3A3C)}
 dialog.sheet[open]{animation:up .25s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 dialog.pop{border-radius:18px;width:min(360px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.35)}
