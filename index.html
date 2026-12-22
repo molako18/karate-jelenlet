@@ -119,6 +119,9 @@ table{border-collapse:collapse;width:100%}
 .group.scroll{overflow-x:auto;overscroll-behavior-x:contain;cursor:grab}
 .group.scroll.drag{cursor:grabbing;user-select:none}
 .mx .y{color:var(--ok);font-weight:800}
+#mxw{max-height:calc(100dvh - 190px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+.mx thead th{position:sticky;top:0;background:var(--card);z-index:2}
+.mx thead th:first-child{z-index:3}
 @media (orientation:landscape) and (max-height:540px){
  .wrap{max-width:none;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
  h1.lt{font-size:24px;margin:4px 0 8px}
@@ -129,9 +132,7 @@ table{border-collapse:collapse;width:100%}
  .mx td:first-child,.mx th:first-child{max-width:8em;padding-left:10px}
  .mx th{font-size:11px}
  .mx .y{font-size:11px}
- #mxw{max-height:calc(100vh - 110px);overflow-y:auto}
- .mx thead th{position:sticky;top:0;background:var(--card);z-index:2}
- .mx thead th:first-child{z-index:3}
+ #mxw{max-height:calc(100dvh - 110px)}
 }
 
 /* névsor */
