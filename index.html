@@ -274,7 +274,7 @@ dialog.action[open]{animation:up .22s cubic-bezier(.2,.8,.2,1)}
   </section>
 
   <section id="v-statisztika" hidden>
-    <div class="lt-row"><h1 class="lt">Statisztika</h1><button id="pdfBtn" class="icobtn" aria-label="Napló mentése vagy megosztása PDF-ben" title="Napló PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></button></div>
+    <div class="lt-row"><h1 class="lt">Statisztika</h1><button id="pdfBtn" class="icobtn" aria-label="Napló mentése vagy megosztása képként" title="Napló képként"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></button></div>
     <div class="filter">
       <select id="preset" aria-label="Időszak">
         <option value="m0">Ez a hónap</option>
@@ -491,49 +491,28 @@ function range(){
   return[(y-1)+"-01-01",(y-1)+"-12-31"];
 }
 let lastMx=null;
-function pdfBytes(pages){/* pages: [{jpg:Uint8Array,w,h}] -> PDF, A4 fekvő */
-  const enc=new TextEncoder(),parts=[],offs=[];let len=0;const W=842,H=595;
-  const add=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length};
-  const obj=(n,body)=>{offs[n]=len;add(n+" 0 obj\n");body();add("\nendobj\n")};
-  add("%PDF-1.4\n");const np=pages.length,kids=pages.map((_,i)=>(3+i*3)+" 0 R").join(" ");
-  obj(1,()=>add("<< /Type /Catalog /Pages 2 0 R >>"));
-  obj(2,()=>add(`<< /Type /Pages /Kids [${kids}] /Count ${np} >>`));
-  pages.forEach((p,i)=>{const n=3+i*3,c=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
-    obj(n,()=>add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${n+2} 0 R >> >> /Contents ${n+1} 0 R >>`));
-    obj(n+1,()=>add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`));
-    obj(n+2,()=>{add(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);add(p.jpg);add("\nendstream")})});
-  const n=3+np*3,x=len;let t=`xref\n0 ${n}\n0000000000 65535 f \n`;for(let i=1;i<n;i++)t+=String(offs[i]).padStart(10,"0")+" 00000 n \n";
-  add(t+`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
-  return new Blob(parts,{type:"application/pdf"});
-}
 async function makePdf(){
   if(!lastMx||!lastMx.ds.length){toast("Ebben az időszakban nincs edzés");return}
-  const{ds,rows,R,f,t}=lastMx,CW=1754,CH=1240,M=70,font='-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
-  const nameW=330,colW=40,tailW=150,rowH=34,headH=250,maxCols=Math.floor((CW-2*M-nameW-tailW)/colW),maxRows=Math.floor((CH-headH-M-40)/rowH);
-  const cg=[];for(let i=0;i<ds.length;i+=maxCols)cg.push(ds.slice(i,i+maxCols));
-  const rg=[];for(let i=0;i<rows.length;i+=maxRows)rg.push(rows.slice(i,i+maxRows));if(!rg.length)rg.push([]);
-  const total=cg.length*rg.length,pages=[];let pn=0;
+  const{ds,rows,R,f,t}=lastMx,M=60,font='-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  const nameW=330,colW=40,tailW=180,rowH=34,headH=250;
+  const CW=Math.max(1200,M*2+nameW+ds.length*colW+tailW),CH=headH+30+rows.length*rowH+90;
+  const c=document.createElement("canvas");c.width=CW;c.height=CH;const g=c.getContext("2d");
   const per=fmt(f,{year:"numeric",month:"long",day:"numeric"})+" – "+fmt(t,{year:"numeric",month:"long",day:"numeric"});
-  for(const cols of cg)for(const rs of rg){pn++;
-    const c=document.createElement("canvas");c.width=CW;c.height=CH;const g=c.getContext("2d");
-    g.fillStyle="#fff";g.fillRect(0,0,CW,CH);g.fillStyle="#111";g.textBaseline="middle";
-    g.font="700 44px "+font;g.fillText("Jelenléti napló",M,M+10);
-    g.font="400 26px "+font;g.fillStyle="#555";g.fillText(per+" · "+ds.length+" edzés",M,M+58);
-    g.textAlign="right";g.fillText(total>1?pn+" / "+total:"",CW-M,M+10);g.textAlign="left";
-    const y0=headH;g.font="600 20px "+font;g.fillStyle="#555";
-    g.fillText("Név",M,y0);cols.forEach((d,i)=>{g.save();g.translate(M+nameW+i*colW+colW/2+6,y0+10);g.rotate(-Math.PI/3);g.fillText(fmt(d,{month:"2-digit",day:"2-digit"}),0,0);g.restore()});
-    const tx=M+nameW+cols.length*colW;g.textAlign="right";g.fillText("Össz.",tx+70,y0);g.fillText("%",tx+tailW,y0);g.textAlign="left";
-    rs.forEach((r,j)=>{const y=y0+30+j*rowH+rowH/2,low=r.rate!=null&&r.rate<R;
-      if(j%2==0){g.fillStyle="#f4f4f6";g.fillRect(M-10,y-rowH/2,tx+tailW-M+20,rowH)}
-      g.fillStyle="#111";g.font="500 22px "+font;let nm=r.name||"";while(g.measureText(nm).width>nameW-16&&nm.length>2)nm=nm.slice(0,-2)+"…";g.fillText(nm,M,y);
-      cols.forEach((d,i)=>{const x=M+nameW+i*colW+colW/2;if(S.sessions[d].present?.includes(r.id)){g.fillStyle=low?"#E0161E":"#1F9D55";g.beginPath();g.arc(x,y,8,0,7);g.fill()}else{g.fillStyle="#bbb";g.beginPath();g.arc(x,y,2.5,0,7);g.fill()}});
-      g.textAlign="right";g.fillStyle="#111";g.font="700 22px "+font;g.fillText(r.att,tx+70,y);g.fillStyle=low?"#E0161E":"#1F9D55";g.fillText(r.rate==null?"–":Math.round(r.rate*100)+"%",tx+tailW,y);g.textAlign="left"});
-    g.fillStyle="#888";g.font="400 18px "+font;g.fillText("Zöld pont: jelen · piros: "+Math.round(R*100)+"% alatti részvétel · készült: "+fmt(today(),{year:"numeric",month:"long",day:"numeric"}),M,CH-M/2);
-    const u=c.toDataURL("image/jpeg",.9),bin=atob(u.split(",")[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
-    pages.push({jpg:a,w:CW,h:CH})}
-  const blob=pdfBytes(pages),name=`jelenleti-naplo-${f}_${t}.pdf`,file=new File([blob],name,{type:"application/pdf"});
+  g.fillStyle="#fff";g.fillRect(0,0,CW,CH);g.fillStyle="#111";g.textBaseline="middle";
+  g.font="700 44px "+font;g.fillText("Jelenléti napló",M,M+10);
+  g.font="400 26px "+font;g.fillStyle="#555";g.fillText(per+" · "+ds.length+" edzés",M,M+58);
+  const y0=headH;g.font="600 20px "+font;
+  g.fillText("Név",M,y0);ds.forEach((d,i)=>{g.save();g.translate(M+nameW+i*colW+colW/2+6,y0+10);g.rotate(-Math.PI/3);g.fillText(fmt(d,{month:"2-digit",day:"2-digit"}),0,0);g.restore()});
+  const tx=M+nameW+ds.length*colW;g.textAlign="right";g.fillText("Össz.",tx+100,y0);g.fillText("%",tx+tailW,y0);g.textAlign="left";
+  rows.forEach((r,j)=>{const y=y0+30+j*rowH+rowH/2,low=r.rate!=null&&r.rate<R;
+    if(j%2==0){g.fillStyle="#f4f4f6";g.fillRect(M-10,y-rowH/2,tx+tailW-M+20,rowH)}
+    g.fillStyle="#111";g.font="500 22px "+font;let nm=r.name||"";while(g.measureText(nm).width>nameW-16&&nm.length>2)nm=nm.slice(0,-2)+"…";g.fillText(nm,M,y);
+    ds.forEach((d,i)=>{const x=M+nameW+i*colW+colW/2;if(S.sessions[d].present?.includes(r.id)){g.fillStyle=low?"#E0161E":"#1F9D55";g.beginPath();g.arc(x,y,8,0,7);g.fill()}else{g.fillStyle="#bbb";g.beginPath();g.arc(x,y,2.5,0,7);g.fill()}});
+    g.textAlign="right";g.fillStyle="#111";g.font="700 22px "+font;g.fillText(r.att,tx+100,y);g.fillStyle=low?"#E0161E":"#1F9D55";g.fillText(r.rate==null?"–":Math.round(r.rate*100)+"%",tx+tailW,y);g.textAlign="left"});
+  g.fillStyle="#888";g.font="400 18px "+font;g.fillText("Zöld pont: jelen · piros: "+Math.round(R*100)+"% alatti részvétel · készült: "+fmt(today(),{year:"numeric",month:"long",day:"numeric"}),M,CH-40);
+  const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.92)),name=`jelenleti-naplo-${f}_${t}.jpg`,file=new File([blob],name,{type:"image/jpeg"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Jelenléti napló"});return}catch(e){if(e.name==="AbortError")return}}
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("PDF letöltve");
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Kép letöltve");
 }
 function renderStats(){
   const[f,t]=range();renderCal(f,t);
@@ -576,7 +555,7 @@ function drawCal(){
   $("calGrid").innerHTML=html;
   $("calHint").textContent=pickA?"Most a záró nap":"Válaszd ki a kezdő napot";
 }
-$("pdfBtn").onclick=()=>makePdf().catch(e=>{console.error(e);toast("Nem sikerült a PDF")});
+$("pdfBtn").onclick=()=>makePdf().catch(e=>{console.error(e);toast("Nem sikerült a kép")});
 $("preset").onchange=e=>{if(e.target.value==="c"){$("calBtn").click();e.target.value=ui.preset;return}ui.preset=e.target.value;renderStats()};
 $("calBtn").onclick=()=>{pickA=null;calM=range()[1].slice(0,7);$("calDlg").showModal();drawCal()};
 $("calClose").onclick=()=>{pickA=null;$("calDlg").close()};
