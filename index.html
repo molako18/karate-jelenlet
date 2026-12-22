@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Jelenlét">
+<meta name="apple-mobile-web-app-title" content="Jelenléti">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Karate jelenléti napló</title>
+<title>Jelenléti</title>
 <style>
 :root{color-scheme:light dark;
  --bg:light-dark(#F2F2F7,#000);--card:light-dark(#fff,#1C1C1E);--card2:light-dark(#E9E9EE,#2C2C2E);
@@ -48,7 +48,7 @@ html,a,button,label,input,select{touch-action:manipulation}
 .who{display:flex;align-items:center;gap:8px}
 .who button{min-height:36px;padding:0 12px;font-size:15px;background:var(--card2)}
 #whoMail{display:none}
-main.wrap{padding-top:4px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+main.wrap{padding-top:4px;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 h1.lt{font-size:32px;line-height:1.1;font-weight:800;margin:8px 0 14px;letter-spacing:-.02em}
 h3.sec{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 8px 16px;text-transform:none}
 
@@ -118,8 +118,8 @@ table{border-collapse:collapse;width:100%}
 .mx td,.mx th{min-width:40px}
 .group.scroll{overflow-x:auto;overscroll-behavior-x:contain;cursor:grab}
 .group.scroll.drag{cursor:grabbing;user-select:none}
-.mx .y{color:var(--ok);font-weight:800}
-#mxw{max-height:calc(100dvh - 190px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+.mx .y{color:var(--ok);font-weight:800}.mx .y.lo{color:var(--red)}
+#mxw{max-height:calc(100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
 .mx thead th{position:sticky;top:0;background:var(--card);z-index:2}
 .mx thead th:first-child{z-index:3}
 @media (orientation:landscape) and (max-height:540px){
@@ -214,11 +214,11 @@ dialog.action[open]{animation:up .22s cubic-bezier(.2,.8,.2,1)}
 </head>
 <body>
 <header class="appbar"><div class="wrap top">
-  <img src="logo.png" class="logo" alt=""><span class="brand">Karate napló</span>
+  <img src="logo.png" class="logo" alt=""><span class="brand">Jelenléti</span>
   <span id="who" class="who" hidden><span id="whoMail"></span><button id="logout">Kilépés</button></span>
 </div></header>
 <nav id="nav" hidden>
-  <a href="#jelenlet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Jelenlét</a>
+  <a href="#jelenlet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Jelenléti</a>
   <a href="#statisztika"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Statisztika</a>
   <a href="#tagok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.5 3.5 5.2"/></svg>Névsor</a>
 </nav>
@@ -240,7 +240,7 @@ dialog.action[open]{animation:up .22s cubic-bezier(.2,.8,.2,1)}
   <div id="app" hidden>
 
   <section id="v-jelenlet">
-    <h1 class="lt">Jelenlét</h1>
+    <h1 class="lt">Jelenléti</h1>
     <div class="datebar">
       <button id="prev" class="arrow" aria-label="Előző edzésnap">‹</button>
       <label class="datepill"><span id="datelbl"></span><input type="date" id="date" aria-label="Edzés dátuma"></label>
@@ -479,7 +479,7 @@ function renderStats(){
   const R=S.settings.minRate/100;
   $("rate").innerHTML=rows.length?rows.map(r=>`<div class="rr">${beltChip(bi(r))}<span class="rn">${esc(r.name)}</span><span class="rc">${r.att} / ${r.held}</span>${r.rate==null?'<span class="muted rb">nincs edzés</span>':`<div class="bar rb${r.rate>=R?" ok":""}"><i style="width:${r.rate*100}%"></i></div><b class="rp">${Math.round(r.rate*100)}%</b>`}</div>`).join("")
     :`<p class="muted">Nincs adat.</p>`;
-  $("mx").innerHTML=ds.length?`<thead><tr><th>Név</th>${ds.map(d=>`<th>${esc(fmt(d,{month:"2-digit",day:"2-digit"}))}</th>`).join("")}<th>Össz.</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td>${ds.map(d=>{const on=S.sessions[d].present?.includes(r.id);return `<td class="${on?"y":"muted"}">${on?"●":(r.st&&d<r.st?"":"·")}</td>`}).join("")}<td><b>${r.att}</b></td></tr>`).join("")}</tbody>`
+  $("mx").innerHTML=ds.length?`<thead><tr><th>Név</th>${ds.map(d=>`<th>${esc(fmt(d,{month:"2-digit",day:"2-digit"}))}</th>`).join("")}<th>Össz.</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td>${ds.map(d=>{const on=S.sessions[d].present?.includes(r.id);return `<td class="${on?(r.rate!=null&&r.rate<R?"y lo":"y"):"muted"}">${on?"●":(r.st&&d<r.st?"":"·")}</td>`}).join("")}<td><b>${r.att}</b></td></tr>`).join("")}</tbody>`
     :`<tbody><tr><td class="muted">Ebben az időszakban nincs rögzített edzés.</td></tr></tbody>`;
   const k=f+t+ds.length;if(k!==mxKey){mxKey=k;const go=()=>{$("mxw").scrollLeft=$("mxw").scrollWidth};requestAnimationFrame(go);setTimeout(go,120)}
 }

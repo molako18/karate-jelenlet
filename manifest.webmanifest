@@ -1,6 +1,6 @@
 {
-  "name": "Karate jelenléti napló",
-  "short_name": "Jelenlét",
+  "name": "Jelenléti",
+  "short_name": "Jelenléti",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
