@@ -93,6 +93,11 @@ nav a[aria-current]{color:var(--red)}
 .h .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-size:15px}
 .h.cur{background:var(--redsoft)}
 .h.miss span:first-child{color:var(--mut)}
+.sw{position:relative;overflow:hidden}
+.sw>.h{position:relative;z-index:1;background:var(--card);touch-action:pan-y;transition:transform .2s ease}
+.sw>.h.cur{background:linear-gradient(var(--redsoft),var(--redsoft)),var(--card)}
+.sw.drag>.h{transition:none}
+.swdel{position:absolute;top:0;right:0;bottom:0;width:96px;border-radius:0;background:var(--red);color:#fff;font-weight:700;font-size:15px;padding:0}
 .bar{height:6px;background:var(--card2);border-radius:3px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--red);border-radius:3px}
 .bar.ok i{background:var(--ok)}
@@ -431,7 +436,8 @@ function renderHist(){
   const act=Math.max(1,mList().filter(m=>m.active!==false).length);
   const arr=[...rows].sort().reverse().slice(0,24);
   $("hist").innerHTML=arr.length?arr.map(x=>{const s=S.sessions[x],n=s?.present?.length||0;
-    return `<button class="cell h${s&&!s.cancelled?"":" miss"}${x===ui.date?" cur":""}" data-d="${x}"><span>${esc(fmtW(x))}</span><span class="bar"><i style="width:${s?.cancelled?0:Math.min(100,n/act*100)}%"></i></span><span class="n">${s?.cancelled?"elmaradt":s?n+" fő":"nincs"}</span></button>`}).join("")
+    const row=`<button class="cell h${s&&!s.cancelled?"":" miss"}${x===ui.date?" cur":""}" data-d="${x}"><span>${esc(fmtW(x))}</span><span class="bar"><i style="width:${s?.cancelled?0:Math.min(100,n/act*100)}%"></i></span><span class="n">${s?.cancelled?"elmaradt":s?n+" fő":"nincs"}</span></button>`;
+    return s?`<div class="sw" data-d="${x}">${row}<button class="swdel" data-d="${x}" tabindex="-1">Törlés</button></div>`:row}).join("")
     :`<p class="muted">Még nincs rögzített edzés.</p>`;
 }
 $("roll").addEventListener("click",e=>{const b=e.target.closest(".p");if(!b)return;
@@ -447,6 +453,22 @@ $("del").onclick=()=>{const b=$("del");if(b.dataset.c){delete S.sessions[ui.date
   else{b.dataset.c=1;b.textContent="Biztosan törlöd? Kattints újra";setTimeout(()=>{b.textContent="Edzés törlése";delete b.dataset.c},4000)}};
 $("cancelBtn").onclick=()=>{const d=ui.date;S.sessions[d]={date:d,present:[],cancelled:true,updated:Date.now()};saveSess(d);renderRoll();toast("Elmaradtnak jelölve")};
 $("uncancel").onclick=()=>{const d=ui.date;S.sessions[d]={date:d,present:[],updated:Date.now()};saveSess(d);renderRoll()};
+function delSess(d){delete S.sessions[d];save("sessions/"+d,()=>S.sessions[d]?{date:d,present:S.sessions[d].present}:null);renderRoll();toast("Edzés törölve")}
+let swOpen=null,swDrag=null,swMoved=false;
+function swClose(){if(swOpen){swOpen.querySelector(".h").style.transform="";swOpen=null}}
+$("hist").addEventListener("pointerdown",e=>{const w=e.target.closest(".sw");if(!w||e.target.closest(".swdel"))return;
+  if(swOpen&&swOpen!==w)swClose();swMoved=false;
+  swDrag={w,x:e.clientX,y:e.clientY,base:swOpen===w?-96:0,lock:null}});
+addEventListener("pointermove",e=>{const s=swDrag;if(!s)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;
+  if(!s.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;s.lock=Math.abs(dx)>Math.abs(dy)?"x":"y";if(s.lock==="x")s.w.classList.add("drag")}
+  if(s.lock!=="x")return;swMoved=true;const v=Math.max(-140,Math.min(0,s.base+dx));s.w.querySelector(".h").style.transform=`translateX(${v}px)`});
+const swEnd=e=>{const s=swDrag;swDrag=null;if(!s||s.lock!=="x")return;s.w.classList.remove("drag");
+  const v=s.base+(e.clientX-s.x);if(v<-48){s.w.querySelector(".h").style.transform="translateX(-96px)";swOpen=s.w}else{s.w.querySelector(".h").style.transform="";if(swOpen===s.w)swOpen=null}};
+addEventListener("pointerup",swEnd);addEventListener("pointercancel",e=>{const s=swDrag;swDrag=null;if(s){s.w.classList.remove("drag");if(s.lock==="x")s.w.querySelector(".h").style.transform=s.base?"translateX(-96px)":""}});
+$("hist").addEventListener("click",e=>{if(swMoved){swMoved=false;e.stopImmediatePropagation();return}
+  const del=e.target.closest(".swdel");if(del){e.stopImmediatePropagation();const d=del.dataset.d;
+    confirmAct("Törlöd a "+fmt(d,{month:"long",day:"numeric"})+"-i edzést? A jelenléti adatai is elvesznek.","Edzés törlése",()=>{swOpen=null;delSess(d)});return}
+  if(swOpen){swClose();e.stopImmediatePropagation();return}});
 $("hist").addEventListener("click",e=>{const b=e.target.closest(".h");if(b){ui.date=b.dataset.d;renderRoll();scrollTo({top:0,behavior:"smooth"})}});
 $("date").onchange=e=>{if(e.target.value){ui.date=e.target.value;renderRoll()}};
 $("prev").onclick=()=>{stepDay(-1);renderRoll()};
