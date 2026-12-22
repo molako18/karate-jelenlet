@@ -466,6 +466,7 @@ function range(){
 }
 function renderStats(){
   const[f,t]=range();renderCal(f,t);
+  try{localStorage.setItem("karateSzuro",JSON.stringify({preset:ui.preset,from:ui.from,to:ui.to}))}catch(e){}
   const ds=sDates().filter(d=>d>=f&&d<=t);
   const ms=mList().filter(m=>m.active!==false||ds.some(d=>S.sessions[d].present?.includes(m.id)));
   const rows=ms.map(m=>{const st="";const held=ds,att=held.filter(d=>S.sessions[d].present?.includes(m.id)).length;
@@ -591,6 +592,7 @@ $("nav").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return
 hot?.snapshot(()=>({date:ui.date,preset:ui.preset,from:ui.from,to:ui.to}));
 
 function start(d){
+  try{const s=JSON.parse(localStorage.getItem("karateSzuro")||"null");if(s&&s.preset)Object.assign(ui,{preset:s.preset,from:s.from||"",to:s.to||""})}catch(e){}
   if(d?.date)Object.assign(ui,{date:d.date,preset:d.preset||"m0",from:d.from||"",to:d.to||""});
   route();
   let timer=setTimeout(()=>banner("Az adatok még nem érhetők el. Ha ez sokáig így marad, frissítsd az oldalt."),10000);
