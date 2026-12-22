@@ -86,7 +86,7 @@ nav a[aria-current]{color:var(--red)}
 .tools input{grid-column:1/-1}
 .p .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:transparent}
 .p .ck svg{width:16px;height:16px}
-.p.on .ck{background:var(--red);border-color:var(--red);color:#fff}
+.p.on .ck{background:var(--ok);border-color:var(--ok);color:#fff}
 .p{min-height:56px}
 .acts-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .h{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4.5em;gap:12px;align-items:center}
@@ -118,7 +118,21 @@ table{border-collapse:collapse;width:100%}
 .mx td,.mx th{min-width:40px}
 .group.scroll{overflow-x:auto;overscroll-behavior-x:contain;cursor:grab}
 .group.scroll.drag{cursor:grabbing;user-select:none}
-.mx .y{color:var(--red);font-weight:800}
+.mx .y{color:var(--ok);font-weight:800}
+@media (orientation:landscape) and (max-height:540px){
+ .wrap{max-width:none;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+ h1.lt{font-size:24px;margin:4px 0 8px}
+ .top{height:44px}
+ nav a{flex-direction:row;justify-content:center;gap:6px;padding:6px 0;font-size:13px}nav a svg{width:20px;height:20px}
+ main.wrap{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+ .mx td,.mx th{padding:3px 4px;min-width:26px;font-size:12px}
+ .mx td:first-child,.mx th:first-child{max-width:8em;padding-left:10px}
+ .mx th{font-size:11px}
+ .mx .y{font-size:11px}
+ #mxw{max-height:calc(100vh - 110px);overflow-y:auto}
+ .mx thead th{position:sticky;top:0;background:var(--card);z-index:2}
+ .mx thead th:first-child{z-index:3}
+}
 
 /* névsor */
 .lthead{display:flex;justify-content:space-between;align-items:center}
