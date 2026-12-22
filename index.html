@@ -467,7 +467,7 @@ const swEnd=e=>{const s=swDrag;swDrag=null;if(!s||s.lock!=="x")return;s.w.classL
 addEventListener("pointerup",swEnd);addEventListener("pointercancel",e=>{const s=swDrag;swDrag=null;if(s){s.w.classList.remove("drag");if(s.lock==="x")s.w.querySelector(".h").style.transform=s.base?"translateX(-96px)":""}});
 $("hist").addEventListener("click",e=>{if(swMoved){swMoved=false;e.stopImmediatePropagation();return}
   const del=e.target.closest(".swdel");if(del){e.stopImmediatePropagation();const d=del.dataset.d;
-    confirmAct("Törlöd a "+fmt(d,{month:"long",day:"numeric"})+"-i edzést? A jelenléti adatai is elvesznek.","Edzés törlése",()=>{swOpen=null;delSess(d)});return}
+    confirmAct("Törlöd a "+fmt(d,{month:"long",day:"numeric"}).replace(/\.$/,"")+"-i edzést? A jelenléti adatai is elvesznek.","Edzés törlése",()=>{swOpen=null;delSess(d)});return}
   if(swOpen){swClose();e.stopImmediatePropagation();return}});
 $("hist").addEventListener("click",e=>{const b=e.target.closest(".h");if(b){ui.date=b.dataset.d;renderRoll();scrollTo({top:0,behavior:"smooth"})}});
 $("date").onchange=e=>{if(e.target.value){ui.date=e.target.value;renderRoll()}};
