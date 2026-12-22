@@ -126,8 +126,9 @@ table{border-collapse:collapse;width:100%}
 .mx .y{color:var(--ok);font-weight:800}.mx .y.lo{color:var(--red)}
 #mxw{max-height:calc(100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
 .mx thead th{position:sticky;top:0;background:var(--card);z-index:2}
-#mxw{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .15s ease,box-shadow .15s ease}
-#mxw.lp{transform:scale(.98);box-shadow:0 0 0 3px var(--ok)}
+.lt-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.icobtn{width:40px;height:40px;padding:0;border-radius:50%;background:var(--card);color:var(--red);display:grid;place-items:center;flex:none}
+.icobtn svg{width:21px;height:21px}
 .mx thead th:first-child{z-index:3}
 @media (orientation:landscape) and (max-height:540px){
  .wrap{max-width:none;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
@@ -273,7 +274,7 @@ dialog.action[open]{animation:up .22s cubic-bezier(.2,.8,.2,1)}
   </section>
 
   <section id="v-statisztika" hidden>
-    <h1 class="lt">Statisztika</h1>
+    <div class="lt-row"><h1 class="lt">Statisztika</h1><button id="pdfBtn" class="icobtn" aria-label="Napló mentése vagy megosztása PDF-ben" title="Napló PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></button></div>
     <div class="filter">
       <select id="preset" aria-label="Időszak">
         <option value="m0">Ez a hónap</option>
@@ -291,7 +292,7 @@ dialog.action[open]{animation:up .22s cubic-bezier(.2,.8,.2,1)}
     <h3 class="sec">RÉSZVÉTELI ARÁNY</h3>
     <div id="rate" class="group rl"></div>
     <p class="small" style="margin:8px 16px">Az időszak minden olyan edzése számít, ahol legalább egy ember jelen volt.</p>
-    <h3 class="sec">NAPLÓ <span style="font-weight:400">· hosszan nyomva PDF-ben megosztható</span></h3>
+    <h3 class="sec">NAPLÓ <span style="font-weight:400">· húzd oldalra a többi edzéshez</span></h3>
     <div class="group scroll" id="mxw"><table class="mx" id="mx"></table></div>
   </section>
 
@@ -575,17 +576,7 @@ function drawCal(){
   $("calGrid").innerHTML=html;
   $("calHint").textContent=pickA?"Most a záró nap":"Válaszd ki a kezdő napot";
 }
-{const w=$("mxw");let lp=null;
-  const go=()=>makePdf().catch(e=>{console.error(e);toast("Nem sikerült a PDF")});
-  const stop=()=>{if(lp){clearTimeout(lp.t);w.classList.remove("lp")}const a=lp&&lp.armed;lp=null;return a};
-  w.addEventListener("pointerdown",e=>{stop();const s={x:e.clientX,y:e.clientY,sl:w.scrollLeft,st:w.scrollTop,armed:false};
-    s.t=setTimeout(()=>{s.armed=true;w.classList.add("lp");navigator.vibrate?.(30)},550);lp=s});
-  w.addEventListener("pointermove",e=>{if(lp&&!lp.armed&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)stop()});
-  w.addEventListener("scroll",()=>{if(lp&&!lp.armed)stop()},{passive:true});
-  w.addEventListener("pointerup",()=>{if(stop())go()});
-  w.addEventListener("pointercancel",()=>{if(stop())go()});
-  w.addEventListener("contextmenu",e=>e.preventDefault());
-  addEventListener("scroll",()=>{if(lp&&!lp.armed)stop()},{passive:true});}
+$("pdfBtn").onclick=()=>makePdf().catch(e=>{console.error(e);toast("Nem sikerült a PDF")});
 $("preset").onchange=e=>{if(e.target.value==="c"){$("calBtn").click();e.target.value=ui.preset;return}ui.preset=e.target.value;renderStats()};
 $("calBtn").onclick=()=>{pickA=null;calM=range()[1].slice(0,7);$("calDlg").showModal();drawCal()};
 $("calClose").onclick=()=>{pickA=null;$("calDlg").close()};
